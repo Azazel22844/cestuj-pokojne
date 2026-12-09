@@ -1,75 +1,77 @@
 import Card from '../components/Card.jsx';
 import Badge from '../components/Badge.jsx';
+import Header from '../components/Header.jsx';
 import { trips, delayMinutes } from '../../shared/data.js';
-import { useNow, formatToday, tomorrowLabel } from '../state/useNow.js';
+import { useNow } from '../state/useNow.js';
+import { useLang } from '../i18n/index.jsx';
+import { routeText, formatDelta, formatToday, tomorrowLabel } from '../i18n/format.js';
 
-function TripRow({ trip, note, onOpen, extra }) {
-  return (
-    <li>
+// 01 – Moja cesta (úvod)
+export default function Home({ go, state, onReset, onRevert }) {
+  const { t, locale } = useLang();
+  const { savedTrips, alerts, claims, delayStage } = state;
+  const now = useNow();
+  const saved = (id) => savedTrips.find((s) => s.replaces === id);
+
+  const tripText = (x) => `${x.from} ${x.dep} → ${x.to} ${x.arr}`;
+
+  const row = (key, title, note, badge, onOpen) => (
+    <li key={key}>
       <Card onClick={onOpen}>
         <div className="card__row">
           <div>
-            <p className="card__title">{trip.route}</p>
+            <p className="card__title">{title}</p>
             {note && <p className="card__sub">{note}</p>}
           </div>
-          {trip.status && <Badge tone={trip.tone}>{trip.status}</Badge>}
-          {extra}
+          {badge}
         </div>
       </Card>
     </li>
   );
-}
 
-// 01 – Moja cesta (úvod)
-export default function Home({ go, state, onReset }) {
-  const { savedTrips, alerts, claims, delayStage } = state;
-  const now = useNow();
-  const tomorrowTrip = { ...trips.tomorrow, route: `${tomorrowLabel(now)} · Žilina 07:20 → Košice 10:50` };
-  const saved = (id) => savedTrips.find((s) => s.replaces === id);
+  const statusBadge = (x) => <Badge tone={{ cancelled: 'danger', delayed: 'warning', ontime: 'success' }[x.status]}>{t(`status.${x.status}`)}</Badge>;
 
+  // Uložená nová cesta nahradí pôvodnú kartu; dá sa vrátiť späť.
   const savedRow = (s) => (
     <li key={s.replaces}>
       <Card>
         <div className="card__row">
           <div>
-            <p className="card__title">{s.route}</p>
-            <p className="card__sub">{s.note}</p>
+            <p className="card__title">{routeText(s, t)}</p>
+            <p className="card__sub">{t('alt.vsOriginal', { delta: formatDelta(s.deltaMin) })}</p>
           </div>
-          <Badge tone="success">Nová cesta</Badge>
+          <Badge tone="success">{t('home.newTrip')}</Badge>
         </div>
+        <button type="button" className="link link--inline" onClick={() => onRevert(s.replaces)}>{t('home.revert')}</button>
       </Card>
     </li>
   );
 
   const minutes = delayMinutes(delayStage);
-  const delayedNote = minutes == null ? 'Odhad zdržať neznámy' : `Odhad meškania ${minutes} min`;
+  const delayedNote = minutes == null ? t('home.delayUnknown') : t('home.delayEstimate', { min: minutes });
 
   return (
     <main className="screen">
-      <header className="screen__header" />
+      <Header />
       <section className="screen__content">
-        <p className="muted">Dnes · {formatToday(now)}</p>
-        <h1 className="title" tabIndex={-1}>Moja cesta</h1>
+        <p className="muted">{t('common.today')} · {formatToday(now, locale)}</p>
+        <h1 className="title" tabIndex={-1}>{t('home.title')}</h1>
         <ul className="list">
-          {saved('cancelled') ? savedRow(saved('cancelled')) : <TripRow trip={trips.cancelled} onOpen={() => go('cancelled')} />}
+          {saved('cancelled') ? savedRow(saved('cancelled')) : row('c', tripText(trips.cancelled), null, statusBadge(trips.cancelled), () => go('cancelled'))}
           {saved('delayed')
             ? savedRow(saved('delayed'))
-            : <TripRow trip={trips.delayed} note={alerts.delayed ? `${delayedNote} · upozornenie zapnuté` : delayedNote} onOpen={() => go('delayed')} />}
-          <TripRow trip={tomorrowTrip} onOpen={() => go('tomorrow')} />
-          <TripRow
-            trip={trips.last}
-            onOpen={() => go('last')}
-            extra={alerts.last ? <Badge tone="success">Upozornenie</Badge> : null}
-          />
+            : row('d', tripText(trips.delayed), alerts.delayed ? `${delayedNote} · ${t('home.alertOn')}` : delayedNote, statusBadge(trips.delayed), () => go('delayed'))}
+          {row('t', `${tomorrowLabel(now, locale, t)} · ${tripText(trips.tomorrow)}`, null, statusBadge(trips.tomorrow), () => go('tomorrow'))}
+          {row('l', t('home.last'), null, alerts.last ? <Badge tone="success">{t('home.alertBadge')}</Badge> : null, () => go('last'))}
         </ul>
         {claims.length > 0 && (
           <button type="button" className="link" onClick={() => go('claims')}>
-            Moje nároky ({claims.length})
+            {t('home.claimsLink', { n: claims.length })}
           </button>
         )}
       </section>
       <footer className="screen__footer">
-        <button type="button" className="link link--quiet" onClick={onReset}>Obnoviť demo údaje</button>
+        <button type="button" className="link link--quiet" onClick={onReset}>{t('home.reset')}</button>
       </footer>
     </main>
   );

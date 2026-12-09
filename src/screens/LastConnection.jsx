@@ -2,36 +2,39 @@ import Screen from '../components/Screen.jsx';
 import Button from '../components/Button.jsx';
 import Card from '../components/Card.jsx';
 import Badge from '../components/Badge.jsx';
+import { lastConnection as l } from '../../shared/data.js';
+import { useLang } from '../i18n/index.jsx';
 
 // 02b – Posledný spoj dnes (zrušený; nie je žiadna ďalšia alternatíva)
 export default function LastConnection({ go, back, home, state, setAlert, showToast }) {
+  const { t } = useLang();
   const on = state.alerts.last;
   const toggleAlert = () => {
     setAlert('last', !on);
-    showToast(on ? 'Upozornenie vypnuté.' : 'Upozornenie zapnuté. Dáme vedieť, ak sa objaví nový spoj.');
+    showToast(t(on ? 'toast.alertOff' : 'toast.lastAlertOn'));
   };
 
   return (
     <Screen
-      title="Posledný spoj dnes"
+      title={t('last.title')}
       onBack={back}
       actions={
         <>
           <Button onClick={toggleAlert} aria-pressed={on}>
-            {on ? 'Upozornenie zapnuté – vypnúť' : 'Nastaviť upozornenie'}
+            {t(on ? 'delayed.alertOnTurnOff' : 'last.setAlert')}
           </Button>
-          <Button variant="secondary" onClick={() => go('rights', { kind: 'cancelled' })}>Čo mi patrí?</Button>
-          <Button variant="secondary" onClick={home}>Na hlavnú</Button>
+          <Button variant="secondary" onClick={() => go('rights', { kind: 'cancelled' })}>{t('common.rights')}</Button>
+          <Button variant="secondary" onClick={home}>{t('common.home')}</Button>
         </>
       }
     >
-      <p className="muted">R 521 · Žilina 21:15 → Košice 00:45</p>
-      <p className="lead">Príčina: dopravca neuviedol</p>
+      <p className="muted">{l.train} · {l.from} {l.dep} → {l.to} {l.arr}</p>
+      <p className="lead">{t('cancelled.reason')}</p>
       <Card>
-        <Badge tone="danger">Zrušený</Badge>
-        <p className="card__sub">Aktualizované pred 3 min · zdroj: dopravca</p>
+        <Badge tone="danger">{t('status.cancelled')}</Badge>
+        <p className="card__sub">{t('cancelled.updated')}</p>
       </Card>
-      <p className="lead">Dnes už nejde ďalší spoj. Môžete si nastaviť upozornenie alebo zistiť svoje práva.</p>
+      <p className="lead">{t('last.lead')}</p>
     </Screen>
   );
 }

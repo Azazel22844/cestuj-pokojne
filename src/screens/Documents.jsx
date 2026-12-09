@@ -2,41 +2,38 @@ import { useState } from 'react';
 import Screen from '../components/Screen.jsx';
 import Button from '../components/Button.jsx';
 import Card from '../components/Card.jsx';
-import { documents } from '../../shared/data.js';
+import { documentIds } from '../../shared/data.js';
+import { useLang } from '../i18n/index.jsx';
 
 // 07 – Moje práva a doklady
 export default function Documents({ back, onClaim }) {
+  const { t } = useLang();
   const [checked, setChecked] = useState({});
   const [busy, setBusy] = useState(false);
-  const selected = documents.filter((d) => checked[d]);
 
   const submit = async () => {
     setBusy(true);
-    await onClaim(selected);
+    await onClaim(documentIds.filter((d) => checked[d]));
   };
 
   return (
     <Screen
-      title="Moje práva a doklady"
+      title={t('docs.title')}
       onBack={back}
-      actions={<Button onClick={submit} disabled={busy}>Pripraviť nárok</Button>}
+      actions={<Button onClick={submit} disabled={busy}>{t('docs.prepare')}</Button>}
     >
       <Card>
         <fieldset className="fieldset">
-          <legend className="muted">Označte doklady, ktoré máte</legend>
-          {documents.map((d) => (
+          <legend className="muted">{t('docs.legend')}</legend>
+          {documentIds.map((d) => (
             <label key={d} className="check">
-              <input
-                type="checkbox"
-                checked={!!checked[d]}
-                onChange={(e) => setChecked({ ...checked, [d]: e.target.checked })}
-              />
-              <span>{d}</span>
+              <input type="checkbox" checked={!!checked[d]} onChange={(e) => setChecked({ ...checked, [d]: e.target.checked })} />
+              <span>{t(`doc.${d}`)}</span>
             </label>
           ))}
         </fieldset>
       </Card>
-      <p className="muted">Môžete pokračovať aj bez dokladov – doplníte ich neskôr.</p>
+      <p className="muted">{t('docs.hint')}</p>
     </Screen>
   );
 }

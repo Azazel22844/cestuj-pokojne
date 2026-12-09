@@ -2,22 +2,25 @@ import Screen from '../components/Screen.jsx';
 import Card from '../components/Card.jsx';
 import Badge from '../components/Badge.jsx';
 import { alternatives } from '../../shared/data.js';
+import { useLang } from '../i18n/index.jsx';
+import { routeText, optionInfo } from '../i18n/format.js';
 
 // 03 / 03b – Alternatívy (zrušený aj meškajúci spoj)
 export default function Alternatives({ go, back, kind }) {
+  const { t } = useLang();
   const data = alternatives[kind];
   return (
-    <Screen title="Alternatívy" onBack={back}>
-      <p className="muted">{data.origin}</p>
+    <Screen title={t('alt.title')} onBack={back}>
+      <p className="muted">{t(kind === 'delayed' ? 'alt.originDelayed' : 'alt.originCancelled', { dep: data.original.dep, arr: data.original.arr })}</p>
       <ul className="list">
         {data.options.map((o) => (
           <li key={o.id}>
             <Card onClick={() => go('confirm', { kind, optionId: o.id })}>
               <div className="card__row">
-                <p className="card__title">{o.route}</p>
-                {o.badge && <Badge tone="neutral">{o.badge}</Badge>}
+                <p className="card__title">{routeText(o, t)}</p>
+                {o.badge && <Badge tone="neutral">{t(`alt.badge.${o.badge}`)}</Badge>}
               </div>
-              <p className="card__sub">{o.info}</p>
+              <p className="card__sub">{optionInfo(o, t)}</p>
             </Card>
           </li>
         ))}

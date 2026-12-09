@@ -239,3 +239,22 @@ button.card:active { transform: scale(0.995); }
 .notif__meta { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .notif__title { font-weight: 650; font-size: var(--font-size-m); }
 .notif__body { font-size: var(--font-size-s); color: #3b3b38; }
+
+/* ---------- Prepínač jazyka ---------- */
+.screen__header { justify-content: space-between; }
+.lang { display: inline-flex; padding: 3px; background: var(--color-secondary); border-radius: 999px; }
+.lang__btn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background 150ms var(--ease), color 150ms var(--ease);
+}
+.lang__btn[aria-pressed='true'] { background: var(--color-primary); color: var(--color-primary-text); }
+.link--inline { margin-top: var(--space-2); min-height: 36px; padding: 0; font-size: var(--font-size-s); }

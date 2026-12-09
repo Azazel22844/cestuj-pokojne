@@ -1,0 +1,27 @@
+{
+  "name": "cestuj-pokojne",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "server": "node server/index.js",
+    "dev:all": "concurrently -k -n server,web \"npm run server\" \"vite\"",
+    "build": "vite build",
+    "start": "vite build && node server/index.js",
+    "preview": "vite preview",
+    "build:static": "vite build --mode static"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "express": "^5.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "axe-core": "^4.14.1",
+    "concurrently": "^10.1.0",
+    "vite": "^5.4.11"
+  }
+}

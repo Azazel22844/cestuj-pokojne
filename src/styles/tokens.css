@@ -1,0 +1,44 @@
+/* Dizajnové tokeny odvodené od SDS Light (Simple Design System, svetlá téma).
+   Zachované sú názvy a logika SDS (neutral / primary / secondary / stavy); hodnoty sú jemne zladené. */
+:root {
+  --color-bg: #ffffff;
+  --color-page: #f6f6f5;
+  --color-surface: #ffffff;
+  --color-border: #e8e8e6;
+  --color-border-strong: #cfcfcc;
+  --color-text: #1b1b1b;
+  --color-text-muted: #6a6a66;
+  --color-primary: #1e1e1e;
+  --color-primary-hover: #000000;
+  --color-primary-text: #f7f7f7;
+  --color-secondary: #f1f1ef;
+  --color-secondary-text: #2a2a2a;
+  --color-danger-bg: #fde4e1;
+  --color-danger-text: #8a1c14;
+  --color-warning-bg: #fff1c9;
+  --color-warning-text: #744600;
+  --color-success-bg: #d9f3df;
+  --color-success-text: #11602a;
+  --color-neutral-bg: #efefed;
+  --color-neutral-text: #3b3b38;
+  --color-toast-bg: #1e1e1e;
+  --color-focus: #0b5fff;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-m: 0 10px 40px rgba(0, 0, 0, 0.08);
+  --font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-s: 0.8125rem;
+  --font-size-m: 0.9375rem;
+  --font-size-title: 1.75rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

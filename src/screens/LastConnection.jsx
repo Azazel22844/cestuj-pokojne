@@ -11,7 +11,7 @@ export default function LastConnection({ go, back, home, state, setAlert, showTo
   const on = state.alerts.last;
   const toggleAlert = () => {
     setAlert('last', !on);
-    showToast(t(on ? 'toast.alertOff' : 'toast.lastAlertOn'));
+    showToast(on ? 'toast.alertOff' : 'toast.lastAlertOn');
   };
 
   return (

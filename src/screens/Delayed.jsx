@@ -17,12 +17,12 @@ export default function Delayed({ go, back, state, setAlert, refreshDelay, showT
 
   const toggleAlert = () => {
     setAlert('delayed', !on);
-    showToast(t(on ? 'toast.alertOff' : 'toast.alertOn'));
+    showToast(on ? 'toast.alertOff' : 'toast.alertOn');
   };
 
   const refresh = async () => {
     await refreshDelay();
-    showToast(t('toast.delayUpdated'));
+    showToast('toast.delayUpdated');
   };
 
   return (

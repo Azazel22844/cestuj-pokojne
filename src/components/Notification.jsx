@@ -4,13 +4,14 @@ import { useLang } from '../i18n/index.jsx';
 // Oznámenie v štýle iPhonu (banner zhora): názov aplikácie, „teraz“, nadpis a text.
 export default function Notification({ notice, onClose }) {
   const { t } = useLang();
+  const id = notice?.id;
   useEffect(() => {
-    if (!notice) return undefined;
+    if (!id) return undefined;
     const t = setTimeout(onClose, 6000);
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     return () => { clearTimeout(t); document.removeEventListener('keydown', onKey); };
-  }, [notice, onClose]);
+  }, [id, onClose]);
 
   return (
     <div role="status" aria-live="polite">

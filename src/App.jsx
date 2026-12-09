@@ -42,28 +42,25 @@ function Main() {
   const confirmTrip = (trip) => {
     store.saveTrip(trip);
     home();
-    setNotice({
-      id: Date.now(),
-      title: t('notice.title'),
-      body: t('notice.body', { route: routeText(trip, t), dep: trip.dep, arr: trip.arr }),
-    });
+    // Ukladá sa spoj, text sa prekladá až pri zobrazení (prepnutie jazyka počas zobrazenia).
+    setNotice({ id: Date.now(), trip });
   };
 
   const claimReady = async (kind, documents) => {
     const claim = await store.createClaim(kind, documents);
     setStack([{ name: 'home' }, { name: 'claim', claim }]);
-    showToast(t('toast.claimReady'));
+    showToast('toast.claimReady');
   };
 
   const revertTrip = (replaces) => {
     store.revertTrip(replaces);
-    showToast(t('toast.reverted'));
+    showToast('toast.reverted');
   };
 
   const resetDemo = async () => {
     await store.reset();
     home();
-    showToast(t('toast.reset'));
+    showToast('toast.reset');
   };
 
   if (!ready) return <div className="app"><p className="muted loading" role="status">{t('common.loading')}</p></div>;
@@ -90,8 +87,15 @@ function Main() {
     <div className="app">
       <OfflineBanner online={online} />
       {view}
-      <Toast message={toast} />
-      <Notification notice={notice} onClose={closeNotice} />
+      <Toast message={toast ? t(toast) : ''} />
+      <Notification
+        notice={notice && {
+          id: notice.id,
+          title: t('notice.title'),
+          body: t('notice.body', { route: routeText(notice.trip, t), dep: notice.trip.dep, arr: notice.trip.arr }),
+        }}
+        onClose={closeNotice}
+      />
     </div>
   );
 }

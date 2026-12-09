@@ -35,5 +35,11 @@ with sync_playwright() as p:
     click('Moje nároky'); check('claims'); click('Na hlavnú')
     click('Posledný spoj dnes'); check('last'); click('Späť')
     click('Zajtra'); check('tomorrow')
+    # Angličtina
+    click('Na hlavnú'); click('EN'); pg.get_by_role('heading', name='My journey').wait_for(); check('en home')
+    click('Poprad 17:40'); check('en delayed')
+    click('What am I entitled to?'); check('en rights')
+    click('Save documents'); check('en documents')
+    click('Prepare claim'); pg.get_by_role('heading', name='Claim is ready').wait_for(); check('en claim')
     b.close()
 raise SystemExit(1 if bad else 0)

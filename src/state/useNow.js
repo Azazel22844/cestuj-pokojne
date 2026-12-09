@@ -11,11 +11,3 @@ export function useNow(intervalMs = 30000) {
   }, [intervalMs]);
   return now;
 }
-
-export const formatToday = (d) => d.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric' });
-
-export const tomorrowLabel = (d) => {
-  const t = new Date(d);
-  t.setDate(t.getDate() + 1);
-  return `Zajtra ${t.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric' })}`;
-};

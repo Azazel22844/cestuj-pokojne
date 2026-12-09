@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { initialState, DELAY_STAGES, delayMinutes, entitlement, claimId } from '../../shared/data.js';
+import { initialState } from '../../shared/data.js';
+import * as logic from '../../shared/logic.js';
 
 // Stav aplikácie: zdroj pravdy je backend; ak nie je dostupný, pokračuje sa lokálne (offline režim).
+// Lokálne zmeny používajú tie isté čisté funkcie (shared/logic.js) ako server.
 export function useAppState() {
   const [state, setState] = useState(initialState);
   const [online, setOnline] = useState(true);
@@ -18,17 +20,11 @@ export function useAppState() {
   }, []);
 
   // Zavolá backend; úspech = online, chyba = offline (zmena zostane len lokálne).
-  const sync = useCallback((call) => call().then(() => setOnline(true)).catch(() => setOnline(false)), []);
+  const sync = (call) => call().then(() => setOnline(true)).catch(() => setOnline(false));
 
-  const saveTrip = (trip) => {
-    setState((s) => ({ ...s, savedTrips: [...s.savedTrips.filter((t) => t.replaces !== trip.replaces), trip] }));
-    sync(() => api.saveTrip(trip));
-  };
-
-  const setAlert = (key, on) => {
-    setState((s) => ({ ...s, alerts: { ...s.alerts, [key]: on } }));
-    sync(() => api.setAlert(key, on));
-  };
+  const saveTrip = (trip) => { setState((s) => logic.saveTrip(s, trip)); sync(() => api.saveTrip(trip)); };
+  const revertTrip = (replaces) => { setState((s) => logic.revertTrip(s, replaces)); sync(() => api.revertTrip(replaces)); };
+  const setAlert = (key, on) => { setState((s) => logic.setAlert(s, key, on)); sync(() => api.setAlert(key, on)); };
 
   const refreshDelay = async () => {
     try {
@@ -37,32 +33,20 @@ export function useAppState() {
       setOnline(true);
     } catch {
       setOnline(false);
-      setState((s) => ({
-        ...s,
-        delayStage: Math.min(s.delayStage + 1, DELAY_STAGES.length - 1),
-        delayUpdatedAt: new Date().toISOString(),
-      }));
+      setState((s) => logic.refreshDelay(s));
     }
   };
 
   const createClaim = async (kind, documents) => {
     try {
       const claim = await api.createClaim(kind, documents);
-      setState((s) => ({ ...s, claims: [...s.claims, claim] }));
+      setState((s) => logic.addClaim(s, claim));
       setOnline(true);
       return claim;
     } catch {
-      // Offline: nárok vytvoríme lokálne rovnakou čistou funkciou ako backend.
       setOnline(false);
-      const now = new Date();
-      const claim = {
-        id: claimId(now.getFullYear(), state.claims.length + 1),
-        kind,
-        createdAt: now.toISOString(),
-        documents,
-        ...entitlement(kind, kind === 'delayed' ? delayMinutes(state.delayStage) : null),
-      };
-      setState((s) => ({ ...s, claims: [...s.claims, claim] }));
+      const claim = logic.makeClaim(state, kind, documents);
+      setState((s) => logic.addClaim(s, claim));
       return claim;
     }
   };
@@ -72,5 +56,5 @@ export function useAppState() {
     await sync(() => api.reset());
   };
 
-  return { state, online, ready, saveTrip, setAlert, refreshDelay, createClaim, reset };
+  return { state, online, ready, saveTrip, revertTrip, setAlert, refreshDelay, createClaim, reset };
 }

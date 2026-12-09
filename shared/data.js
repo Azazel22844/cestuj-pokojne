@@ -1,52 +1,43 @@
-// Dáta a čistá logika zdieľané frontendom (offline režim) aj backendom.
-// Simulované dáta – nejde o reálny cestovný poriadok.
+// Dáta a čistá logika zdieľané frontendom (offline / statický režim) aj backendom.
+// Dáta sú nezávislé od jazyka – texty sú v src/i18n. Simulované dáta, nie reálny cestovný poriadok.
 
 export const trips = {
-  cancelled: { id: 'cancelled', route: 'Košice 15:10 → Žilina 18:40', status: 'Zrušený', tone: 'danger' },
-  delayed: { id: 'delayed', route: 'Poprad 17:40 → Košice 19:05', status: 'Mešká', tone: 'warning' },
-  tomorrow: { id: 'tomorrow', route: 'Žilina 07:20 → Košice 10:50', status: 'Včas', tone: 'success' },
-  last: { id: 'last', route: 'Posledný spoj dnes' },
+  cancelled: { id: 'cancelled', from: 'Košice', dep: '15:10', to: 'Žilina', arr: '18:40', status: 'cancelled' },
+  delayed: { id: 'delayed', from: 'Poprad', dep: '17:40', to: 'Košice', arr: '19:05', status: 'delayed' },
+  tomorrow: { id: 'tomorrow', from: 'Žilina', dep: '07:20', to: 'Košice', arr: '10:50', status: 'ontime' },
 };
 
+export const lastConnection = { train: 'R 521', from: 'Žilina', dep: '21:15', to: 'Košice', arr: '00:45' };
+
+// Alternatívy: deltaMin = o koľko minút je príchod neskôr oproti pôvodnej ceste.
 export const alternatives = {
   cancelled: {
-    origin: 'Pôvodne 15:10 → 18:40 (zrušený)',
     replaces: 'cancelled',
+    original: trips.cancelled,
     options: [
-      { id: 'a1', badge: 'Najrýchlejšia', route: 'Košice 16:05 → Žilina 19:25', info: 'Priamy spoj · +45 min oproti pôvodnej ceste', saved: { route: 'Košice 16:05 → Žilina 19:25', note: '+45 min oproti pôvodnej ceste' } },
-      { id: 'a2', route: 'Košice 17:10 → Žilina 20:40', info: '1 prestup · +2 h oproti pôvodnej ceste', saved: { route: 'Košice 17:10 → Žilina 20:40', note: '+2 h oproti pôvodnej ceste' } },
-      { id: 'a3', badge: 'Náhradná doprava', route: 'Autobus Košice 16:30 → Žilina 21:00', info: 'Náhradná doprava · +2 h 20 min', saved: { route: 'Autobus Košice 16:30 → Žilina 21:00', note: '+2 h 20 min oproti pôvodnej ceste' } },
+      { id: 'a1', mode: 'train', from: 'Košice', dep: '16:05', to: 'Žilina', arr: '19:25', deltaMin: 45, transfers: 0, badge: 'fastest' },
+      { id: 'a2', mode: 'train', from: 'Košice', dep: '17:10', to: 'Žilina', arr: '20:40', deltaMin: 120, transfers: 1 },
+      { id: 'a3', mode: 'bus', from: 'Košice', dep: '16:30', to: 'Žilina', arr: '21:00', deltaMin: 140, transfers: 0, badge: 'replacement' },
     ],
   },
   delayed: {
-    origin: 'Pôvodne 17:40 → 19:05 (mešká)',
     replaces: 'delayed',
+    original: trips.delayed,
     options: [
-      { id: 'b1', badge: 'Najrýchlejšia', route: 'Poprad 17:55 → Košice 19:20', info: 'Priamy spoj · +15 min oproti pôvodnej ceste', saved: { route: 'Poprad 17:55 → Košice 19:20', note: '+15 min oproti pôvodnej ceste' } },
-      { id: 'b2', route: 'Poprad 18:20 → Košice 19:50', info: 'Priamy spoj · +45 min oproti pôvodnej ceste', saved: { route: 'Poprad 18:20 → Košice 19:50', note: '+45 min oproti pôvodnej ceste' } },
-      { id: 'b3', badge: 'Náhradná doprava', route: 'Autobus Poprad 18:00 → Košice 19:55', info: 'Náhradná doprava · +50 min', saved: { route: 'Autobus Poprad 18:00 → Košice 19:55', note: '+50 min oproti pôvodnej ceste' } },
+      { id: 'b1', mode: 'train', from: 'Poprad', dep: '17:55', to: 'Košice', arr: '19:20', deltaMin: 15, transfers: 0, badge: 'fastest' },
+      { id: 'b2', mode: 'train', from: 'Poprad', dep: '18:20', to: 'Košice', arr: '19:50', deltaMin: 45, transfers: 0 },
+      { id: 'b3', mode: 'bus', from: 'Poprad', dep: '18:00', to: 'Košice', arr: '19:55', deltaMin: 50, transfers: 0, badge: 'replacement' },
     ],
   },
 };
 
-export const rights = {
-  cancelled: [
-    { title: 'Náhradná preprava alebo nocľah', condition: 'Podmienka: spoj je zrušený a dnes už nejde iný' },
-    { title: 'Občerstvenie', condition: 'Podmienka: čakanie nad 60 min' },
-    { title: 'Odškodné 25 % / 50 % z ceny lístka', condition: 'Podmienka: meškanie 60–119 min → 25 %, 120 a viac min → 50 %' },
-  ],
-  delayed: [
-    { title: 'Občerstvenie', condition: 'Podmienka: čakanie nad 60 min' },
-    { title: 'Odškodné 25 % / 50 % z ceny lístka', condition: 'Podmienka: meškanie 60–119 min → 25 %, 120 a viac min → 50 %' },
-    { title: 'Náhradná preprava', condition: 'Podmienka: meškanie presiahne 120 min' },
-  ],
+// Práva (identifikátory; názvy a podmienky sú v slovníku).
+export const rightIds = {
+  cancelled: ['replacement', 'refreshment', 'compensation'],
+  delayed: ['refreshment', 'compensation', 'transport'],
 };
 
-export const documents = [
-  'Potvrdenie o zrušení / meškaní (foto)',
-  'Bločky za výdavky',
-  'Cestovný lístok',
-];
+export const documentIds = ['confirmation', 'receipts', 'ticket'];
 
 // Simulované štádiá odhadu meškania (null = odhad zatiaľ nie je známy).
 export const DELAY_STAGES = [null, 25, 70, 130];
@@ -55,19 +46,15 @@ export const DELAY_STAGES = [null, 25, 70, 130];
 export const delayMinutes = (stage) => DELAY_STAGES[Math.min(Math.max(stage ?? 0, 0), DELAY_STAGES.length - 1)];
 
 /**
- * Nárok cestujúceho. Čistá funkcia – rovnaká logika vo frontende aj backende.
- * kind: 'cancelled' | 'delayed'; minutes: odhadované meškanie alebo null.
+ * Nárok cestujúceho (čistá funkcia – rovnaká logika vo frontende aj backende).
+ * Vracia kód úrovne (`tier`) a minúty; texty sú v slovníku.
  */
 export function entitlement(kind, minutes) {
-  if (kind === 'cancelled') {
-    return { tier: 'replacement', label: 'Náhradná preprava alebo nocľah', detail: 'Spoj je zrušený a dnes už nejde iný.' };
-  }
-  if (minutes == null) {
-    return { tier: 'unknown', label: 'Zatiaľ nie je jasné', detail: 'Odhad meškania nie je známy. Nárok sa určí podľa skutočného meškania.' };
-  }
-  if (minutes >= 120) return { tier: 'compensation50', label: 'Odškodné 50 % z ceny lístka', detail: `Meškanie ${minutes} min (120 a viac min).` };
-  if (minutes >= 60) return { tier: 'compensation25', label: 'Odškodné 25 % z ceny lístka', detail: `Meškanie ${minutes} min (60–119 min).` };
-  return { tier: 'none', label: 'Zatiaľ bez nároku na odškodné', detail: `Meškanie ${minutes} min je pod hranicou 60 min.` };
+  if (kind === 'cancelled') return { tier: 'replacement', minutes: null };
+  if (minutes == null) return { tier: 'unknown', minutes: null };
+  if (minutes >= 120) return { tier: 'compensation50', minutes };
+  if (minutes >= 60) return { tier: 'compensation25', minutes };
+  return { tier: 'none', minutes };
 }
 
 export const claimId = (year, seq) => `NK-${year}-${String(seq).padStart(4, '0')}`;

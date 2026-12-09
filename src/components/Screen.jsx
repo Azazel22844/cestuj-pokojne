@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
+import Header from './Header.jsx';
 
-// Jednotná kostra obrazovky: tlačidlo „Späť“ vľavo, nadpis, obsah, spodné akcie.
+// Jednotná kostra obrazovky: horná lišta, nadpis, obsah, spodné akcie.
 export default function Screen({ title, onBack, children, actions }) {
   const titleRef = useRef(null);
 
@@ -12,16 +13,7 @@ export default function Screen({ title, onBack, children, actions }) {
 
   return (
     <main className="screen">
-      <header className="screen__header">
-        {onBack && (
-          <button type="button" className="btn-back" onClick={onBack}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Späť
-          </button>
-        )}
-      </header>
+      <Header onBack={onBack} />
       <section className="screen__content">
         <h1 className="title" tabIndex={-1} ref={titleRef}>{title}</h1>
         {children}

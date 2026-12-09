@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { useLang } from '../i18n/index.jsx';
 
 // Oznámenie v štýle iPhonu (banner zhora): názov aplikácie, „teraz“, nadpis a text.
 export default function Notification({ notice, onClose }) {
+  const { t } = useLang();
   useEffect(() => {
     if (!notice) return undefined;
     const t = setTimeout(onClose, 6000);
@@ -23,7 +25,7 @@ export default function Notification({ notice, onClose }) {
             </svg>
           </span>
           <span className="notif__text">
-            <span className="notif__meta"><span>Cestuj pokojne</span><span>teraz</span></span>
+            <span className="notif__meta"><span>Cestuj pokojne</span><span>{t('common.now')}</span></span>
             <span className="notif__title">{notice.title}</span>
             <span className="notif__body">{notice.body}</span>
           </span>

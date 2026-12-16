@@ -178,21 +178,50 @@ button.card:active { transform: scale(0.995); }
 .check { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; min-height: 44px; }
 .check input { width: 22px; height: 22px; accent-color: var(--color-primary); }
 
-/* ---------- Responzivita ---------- */
+/* ---------- Responzivita ----------
+   Mobil (< 720 px): obrazovka na celú šírku.
+   Tablet (720–1099 px): širšia karta, väčšie písmo a odsadenie, tlačidlá vedľa seba.
+   Desktop / tablet na šírku (≥ 1024 px): zoznamy v dvoch stĺpcoch. */
 @media (min-width: 720px) {
-  .app { padding: var(--space-5) 0; }
+  :root {
+    --font-size-s: 0.875rem;
+    --font-size-m: 1rem;
+    --font-size-title: 2rem;
+  }
+  .app { padding: var(--space-6) var(--space-5); }
   .screen {
-    min-height: calc(100vh - 48px);
+    max-width: 680px;
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
     border-radius: 24px;
     box-shadow: var(--shadow-m);
     overflow: hidden;
   }
-  .screen__actions { position: static; background: none; }
+  .screen__header { padding: var(--space-4) var(--space-6) 0; }
+  .screen__content { padding: var(--space-4) var(--space-6) var(--space-6); gap: var(--space-5); }
+  .screen__footer { padding: var(--space-4) var(--space-6) var(--space-6); }
+  .screen__actions {
+    position: static;
+    background: none;
+    padding: var(--space-4) var(--space-6) var(--space-6);
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .screen__actions > * { flex: 1 1 0; min-width: 0; }
+  .card { padding: var(--space-4) var(--space-5); }
   .toast { bottom: 40px; }
-  .offline { max-width: 480px; border-radius: var(--radius-m); margin-bottom: var(--space-3); }
+  .offline { max-width: 680px; border-radius: var(--radius-m); margin-bottom: var(--space-3); }
 }
 
-@media (min-width: 1100px) { .screen { max-width: 560px; } }
+@media (min-width: 1024px) {
+  .screen { max-width: 920px; }
+  .offline { max-width: 920px; }
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .list > li { display: flex; }
+  .list > li > * { flex: 1; }
+  .screen__actions { justify-content: flex-end; }
+  .screen__actions > * { flex: 0 1 280px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

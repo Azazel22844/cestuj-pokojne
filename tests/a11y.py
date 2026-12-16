@@ -30,7 +30,10 @@ with sync_playwright() as p:
     click('Košice 16:05'); check('confirm')
     click('Použiť túto cestu'); check('home+saved')
     click('Poprad 17:40'); check('delayed')
-    click('Obnoviť stav'); click('Čo mi patrí?'); check('rights')
+    click('Čo mi patrí?'); check('rights?')    # neznáme meškanie – bez nároku
+    click('Späť')
+    for _ in range(3): click('Obnoviť stav'); pg.wait_for_timeout(150)
+    click('Čo mi patrí?'); check('rights')
     click('Uložiť doklady'); check('documents')
     pg.get_by_label('Cestovný lístok').check(); click('Pripraviť nárok')
     pg.get_by_role('heading', name='Nárok je pripravený').wait_for(); check('claim')
@@ -40,7 +43,9 @@ with sync_playwright() as p:
     # Angličtina
     click('Na hlavnú'); click('EN'); pg.get_by_role('heading', name='My journey').wait_for(); check('en home')
     click('Poprad 17:40'); check('en delayed')
-    click('What am I entitled to?'); check('en rights')
+    click('What am I entitled to?'); check('en rights+claim'); click('Back')
+    click('Back')
+    click('Last connection today'); click('What am I entitled to?'); check('en rights last')
     click('Save documents'); check('en documents')
     click('Prepare claim'); pg.get_by_role('heading', name='Claim is ready').wait_for(); check('en claim')
     b.close()

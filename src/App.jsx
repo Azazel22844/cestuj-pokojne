@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { useNav } from './state/useNav.js';
 import Toast from './components/Toast.jsx';
 import OfflineBanner from './components/OfflineBanner.jsx';
 import Notification from './components/Notification.jsx';
@@ -22,8 +23,10 @@ function Main() {
   const store = useAppState();
   const { state, online, ready } = store;
 
-  // Zásobník obrazoviek: umožňuje vždy ísť „Späť“; „Na hlavnú“ ho vyresetuje.
-  const [stack, setStack] = useState([{ name: 'home' }]);
+  // Zásobník obrazoviek prepojený s históriou prehliadača (systémové „Späť“ funguje).
+  const nav = useNav();
+  const { go, back, resetTo } = nav;
+  const home = () => nav.home();
   const [toast, setToast] = useState('');
   const [notice, setNotice] = useState(null);
   const closeNotice = useCallback(() => setNotice(null), []);
@@ -35,10 +38,6 @@ function Main() {
     toastTimer.current = setTimeout(() => setToast(''), 3500);
   }, []);
 
-  const go = (name, params = {}) => setStack((s) => [...s, { name, ...params }]);
-  const back = () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
-  const home = () => setStack([{ name: 'home' }]);
-
   const confirmTrip = (trip) => {
     store.saveTrip(trip);
     home();
@@ -47,9 +46,11 @@ function Main() {
   };
 
   const claimReady = async (kind, documents) => {
+    const existing = store.state.claims.find((c) => c.kind === kind);
     const claim = await store.createClaim(kind, documents);
-    setStack([{ name: 'home' }, { name: 'claim', claim }]);
-    showToast('toast.claimReady');
+    if (!claim) { back(); return; }
+    resetTo({ name: 'claim', claim });
+    showToast(existing ? 'toast.claimExists' : 'toast.claimReady');
   };
 
   const revertTrip = (replaces) => {
@@ -65,8 +66,8 @@ function Main() {
 
   if (!ready) return <div className="app"><p className="muted loading" role="status">{t('common.loading')}</p></div>;
 
-  const screen = stack[stack.length - 1];
-  const common = { go, back, home, state, showToast, setAlert: store.setAlert };
+  const { screen } = nav;
+  const common = { go, back, home, state, showToast, setAlert: store.setAlert, openClaim: (claim) => go('claim', { claim }) };
 
   let view;
   switch (screen.name) {
@@ -79,8 +80,8 @@ function Main() {
     case 'rights': view = <Rights {...common} kind={screen.kind} />; break;
     case 'documents': view = <Documents {...common} onClaim={(docs) => claimReady(screen.kind, docs)} />; break;
     case 'claim': view = <Claim {...common} claim={screen.claim} />; break;
-    case 'claims': view = <Claims {...common} openClaim={(claim) => go('claim', { claim })} />; break;
-    default: view = <Home go={go} state={state} onReset={resetDemo} onRevert={revertTrip} />;
+    case 'claims': view = <Claims {...common} />; break;
+    default: view = <Home {...common} onReset={resetDemo} onRevert={revertTrip} />;
   }
 
   return (

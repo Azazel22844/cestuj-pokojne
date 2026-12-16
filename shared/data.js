@@ -7,7 +7,11 @@ export const trips = {
   tomorrow: { id: 'tomorrow', from: 'Žilina', dep: '07:20', to: 'Košice', arr: '10:50', status: 'ontime' },
 };
 
-export const lastConnection = { train: 'R 521', from: 'Žilina', dep: '21:15', to: 'Košice', arr: '00:45' };
+export const lastConnection = { train: 'R 521', from: 'Žilina', dep: '21:15', to: 'Košice', arr: '00:45', status: 'cancelled' };
+
+// Demo „aktuálny čas“: dátum je skutočný, ale časy spojov sú vymyslené. Aby ponúkané spoje
+// (napr. 16:05) neboli „už odídené“, aplikácia počíta a zobrazuje s pevným demo časom.
+export const DEMO_TIME = '14:50';
 
 // Alternatívy: deltaMin = o koľko minút je príchod neskôr oproti pôvodnej ceste.
 export const alternatives = {
@@ -32,10 +36,18 @@ export const alternatives = {
 };
 
 // Práva (identifikátory; názvy a podmienky sú v slovníku).
+// cancelled – zrušený spoj, dnes ešte idú iné spojenia (alternatívy existujú)
+// last – zrušený posledný spoj dňa, dnes už nejde nič (jediná situácia s nocľahom)
 export const rightIds = {
-  cancelled: ['replacement', 'refreshment', 'compensation'],
+  cancelled: ['reroute', 'refund', 'refreshment', 'compensationLate'],
   delayed: ['refreshment', 'compensation', 'transport'],
+  last: ['accommodation', 'nextMorning', 'refund', 'refreshment'],
 };
+
+export const CLAIM_KINDS = ['cancelled', 'delayed', 'last'];
+
+// Úrovne nároku, pre ktoré má zmysel podať žiadosť (pri ostatných tlačidlo nie je dostupné).
+export const CLAIMABLE = ['rerouteOrRefund', 'compensation25', 'compensation50', 'overnight'];
 
 export const documentIds = ['confirmation', 'receipts', 'ticket'];
 
@@ -47,14 +59,18 @@ export const delayMinutes = (stage) => DELAY_STAGES[Math.min(Math.max(stage ?? 0
 
 /**
  * Nárok cestujúceho (čistá funkcia – rovnaká logika vo frontende aj backende).
+ * kind: 'cancelled' | 'delayed' | 'last'
+ * minutes: o koľko minút neskôr cestujúci dorazí do cieľa (pri meškaní odhad, pri náhradnom
+ *          spojení rozdiel oproti pôvodnej ceste); null = zatiaľ nevieme.
  * Vracia kód úrovne (`tier`) a minúty; texty sú v slovníku.
  */
 export function entitlement(kind, minutes) {
-  if (kind === 'cancelled') return { tier: 'replacement', minutes: null };
+  if (kind === 'last') return { tier: 'overnight', minutes: null };
+  if (kind === 'cancelled' && minutes == null) return { tier: 'rerouteOrRefund', minutes: null };
   if (minutes == null) return { tier: 'unknown', minutes: null };
   if (minutes >= 120) return { tier: 'compensation50', minutes };
   if (minutes >= 60) return { tier: 'compensation25', minutes };
-  return { tier: 'none', minutes };
+  return { tier: kind === 'cancelled' ? 'rerouted' : 'none', minutes };
 }
 
 export const claimId = (year, seq) => `NK-${year}-${String(seq).padStart(4, '0')}`;

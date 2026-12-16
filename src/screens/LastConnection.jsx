@@ -5,7 +5,7 @@ import Badge from '../components/Badge.jsx';
 import { lastConnection as l } from '../../shared/data.js';
 import { useLang } from '../i18n/index.jsx';
 
-// 02b – Posledný spoj dnes (zrušený; nie je žiadna ďalšia alternatíva)
+// 02b – Posledný spoj dnes (zrušený; dnes už nejde žiadna alternatíva → práva „last“ s nocľahom)
 export default function LastConnection({ go, back, home, state, setAlert, showToast }) {
   const { t } = useLang();
   const on = state.alerts.last;
@@ -23,7 +23,7 @@ export default function LastConnection({ go, back, home, state, setAlert, showTo
           <Button onClick={toggleAlert} aria-pressed={on}>
             {t(on ? 'delayed.alertOnTurnOff' : 'last.setAlert')}
           </Button>
-          <Button variant="secondary" onClick={() => go('rights', { kind: 'cancelled' })}>{t('common.rights')}</Button>
+          <Button variant="secondary" onClick={() => go('rights', { kind: 'last' })}>{t('common.rights')}</Button>
           <Button variant="secondary" onClick={home}>{t('common.home')}</Button>
         </>
       }

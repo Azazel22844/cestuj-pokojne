@@ -5,7 +5,7 @@ export function claimText(c, t, locale) {
   return [
     t('claim.fileTitle', { id: c.id }),
     t('claim.fileCreated', { date: formatDate(c.createdAt, locale) }),
-    t(c.kind === 'delayed' ? 'claim.fileSituationDelayed' : 'claim.fileSituationCancelled'),
+    t(`claim.fileSituation.${c.kind}`),
     t('claim.fileClaim', { label: tierLabel(c, t) }),
     tierDetail(c, t),
     t('claim.fileDocs', { docs: c.documents.length ? c.documents.map((d) => t(`doc.${d}`)).join(', ') : t('claim.fileNoDocs') }),

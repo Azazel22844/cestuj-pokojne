@@ -10,12 +10,23 @@ export function formatDelta(min) {
   return m ? `+${h} h ${m} min` : `+${h} h`;
 }
 
-// Popis alternatívy: typ spojenia · rozdiel oproti pôvodnej ceste.
-export function optionInfo(o, t) {
-  const delta = formatDelta(o.deltaMin);
-  if (o.mode === 'bus') return `${t('alt.replacement')} · ${delta}`;
+/** Trvanie bez znamienka: 115 → „1 h 55 min“. */
+export const formatDuration = (min) => formatDelta(Math.abs(min)).slice(1);
+
+/**
+ * Popis alternatívy: typ spojenia · porovnanie.
+ * Pri meškajúcom vlaku so známym odhadom (delayMin) sa porovnáva s ním („o 1 h 55 min skôr“),
+ * inak s pôvodným cestovným poriadkom („+15 min oproti pôvodnej ceste“).
+ */
+export function optionInfo(o, t, delayMin = null) {
   const kind = o.transfers > 0 ? t(o.transfers > 1 ? 'alt.transfers' : 'alt.transfer', { n: o.transfers }) : t('alt.direct');
-  return `${kind} · ${t('alt.vsOriginal', { delta })}`;
+  if (delayMin != null) {
+    const diff = delayMin - o.deltaMin;
+    const cmp = diff > 0 ? t('alt.earlier', { d: formatDuration(diff) })
+      : diff < 0 ? t('alt.later', { d: formatDuration(diff) }) : t('alt.same');
+    return `${kind} · ${cmp}`;
+  }
+  return `${kind} · ${t('alt.vsOriginal', { delta: formatDelta(o.deltaMin) })}`;
 }
 
 export const tierLabel = (c, t) => t(`tier.${c.tier}.label`);
@@ -35,5 +46,6 @@ export const tomorrowLabel = (d, locale, t) => {
 export function ago(iso, now, t) {
   if (!iso) return null;
   const s = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 1000));
+  if (s < 10) return t('common.justNow');
   return s < 60 ? t('common.agoSec', { n: s }) : t('common.agoMin', { n: Math.round(s / 60) });
 }

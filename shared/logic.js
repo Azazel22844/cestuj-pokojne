@@ -1,6 +1,6 @@
 // Čisté funkcie nad stavom aplikácie. Používa ich backend, statický režim (localStorage)
 // aj frontend pri offline fallbacku – preto je logika všade rovnaká.
-import { DELAY_STAGES, delayMinutes, entitlement, claimId, documentIds } from './data.js';
+import { DELAY_STAGES, delayMinutes, entitlement, claimId, documentIds, CLAIMABLE, CLAIM_KINDS } from './data.js';
 
 export const saveTrip = (s, trip) => ({
   ...s,
@@ -20,17 +20,40 @@ export const refreshDelay = (s, now = new Date()) => ({
   delayUpdatedAt: now.toISOString(),
 });
 
+/**
+ * Aktuálny nárok pre situáciu podľa stavu: ak si cestujúci vybral náhradné spojenie,
+ * rozhoduje jeho neskorší príchod; inak pri meškaní odhad meškania.
+ */
+export function entitlementFor(s, kind) {
+  const saved = s.savedTrips.find((t) => t.replaces === kind);
+  if (saved && kind !== 'last') return entitlement(kind, saved.deltaMin);
+  return entitlement(kind, kind === 'delayed' ? delayMinutes(s.delayStage) : null);
+}
+
+export const claimFor = (s, kind) => s.claims.find((c) => c.kind === kind) ?? null;
+
+/** Dá sa nárok pripraviť? Jeden nárok na jednu cestu a len pri úrovni, na ktorú je nárok. */
+export function canClaim(s, kind) {
+  if (!CLAIM_KINDS.includes(kind)) return { ok: false, reason: 'unknownKind' };
+  const existing = claimFor(s, kind);
+  if (existing) return { ok: false, reason: 'exists', claim: existing };
+  if (!CLAIMABLE.includes(entitlementFor(s, kind).tier)) return { ok: false, reason: 'notEligible' };
+  return { ok: true };
+}
+
+/** Vytvorí nárok alebo vráti null, ak ho podať nemožno (pozri canClaim). */
 export function makeClaim(s, kind, documents = [], now = new Date()) {
+  if (!canClaim(s, kind).ok) return null;
   return {
     id: claimId(now.getFullYear(), s.claims.length + 1),
     kind,
     createdAt: now.toISOString(),
     documents: documents.filter((d) => documentIds.includes(d)),
-    ...entitlement(kind, kind === 'delayed' ? delayMinutes(s.delayStage) : null),
+    ...entitlementFor(s, kind),
   };
 }
 
-export const addClaim = (s, claim) => ({ ...s, claims: [...s.claims, claim] });
+export const addClaim = (s, claim) => (claim && !claimFor(s, claim.kind) ? { ...s, claims: [...s.claims, claim] } : s);
 
 export const validTrip = (t) =>
   t && ['cancelled', 'delayed'].includes(t.replaces) && ['train', 'bus'].includes(t.mode) &&

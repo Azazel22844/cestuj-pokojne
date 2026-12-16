@@ -8,7 +8,7 @@ async function request(method, url, body) {
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok) throw new Error(`${method} ${url}: ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`${method} ${url}: ${res.status}`), { status: res.status });
   return res.json();
 }
 
@@ -41,6 +41,7 @@ const localApi = {
   createClaim: async (kind, documents) => {
     const s = read();
     const claim = logic.makeClaim(s, kind, documents);
+    if (!claim) throw Object.assign(new Error('claim refused'), { status: 409 });
     write(logic.addClaim(s, claim));
     return claim;
   },

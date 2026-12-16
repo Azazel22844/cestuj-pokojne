@@ -46,7 +46,11 @@ app.post('/api/delay/refresh', (_req, res) => {
 // Vytvorenie nároku
 app.post('/api/claims', (req, res) => {
   const { kind, documents } = req.body ?? {};
-  if (!['cancelled', 'delayed'].includes(kind)) return bad(res, 'Neplatný druh nároku.');
+  const check = logic.canClaim(state, kind);
+  if (check.reason === 'unknownKind') return bad(res, 'Neplatný druh nároku.');
+  // Na jednu cestu len jeden nárok; bez nároku (meškanie neznáme / pod 60 min) sa nevytvorí.
+  if (check.reason === 'exists') return res.status(409).json({ error: 'Nárok už existuje.', claim: check.claim });
+  if (!check.ok) return res.status(422).json({ error: 'Na nárok zatiaľ nemáte právo.' });
   const claim = logic.makeClaim(state, kind, Array.isArray(documents) ? documents : []);
   commit(logic.addClaim(state, claim));
   res.status(201).json(claim);

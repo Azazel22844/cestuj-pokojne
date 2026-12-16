@@ -1,7 +1,7 @@
 import Card from '../components/Card.jsx';
 import Badge from '../components/Badge.jsx';
 import Header from '../components/Header.jsx';
-import { trips, delayMinutes } from '../../shared/data.js';
+import { trips, delayMinutes, lastConnection, DEMO_TIME } from '../../shared/data.js';
 import { useNow } from '../state/useNow.js';
 import { useLang } from '../i18n/index.jsx';
 import { routeText, formatDelta, formatToday, tomorrowLabel } from '../i18n/format.js';
@@ -38,11 +38,15 @@ export default function Home({ go, state, onReset, onRevert }) {
         <div className="card__row">
           <div>
             <p className="card__title">{routeText(s, t)}</p>
-            <p className="card__sub">{t('alt.vsOriginal', { delta: formatDelta(s.deltaMin) })}</p>
+            <p className="card__sub">{t('home.instead', { dep: trips[s.replaces].dep, delta: formatDelta(s.deltaMin) })}</p>
           </div>
           <Badge tone="success">{t('home.newTrip')}</Badge>
         </div>
-        <button type="button" className="link link--inline" onClick={() => onRevert(s.replaces)}>{t('home.revert')}</button>
+        {/* Nárok za pôvodný spoj zostáva dostupný aj po výbere novej cesty. */}
+        <div className="card__links">
+          <button type="button" className="link link--inline" onClick={() => go('rights', { kind: s.replaces })}>{t('common.rights')}</button>
+          <button type="button" className="link link--inline" onClick={() => onRevert(s.replaces)}>{t('home.revert')}</button>
+        </div>
       </Card>
     </li>
   );
@@ -54,7 +58,7 @@ export default function Home({ go, state, onReset, onRevert }) {
     <main className="screen">
       <Header />
       <section className="screen__content">
-        <p className="muted">{t('common.today')} · {formatToday(now, locale)}</p>
+        <p className="muted">{t('common.today')} · {formatToday(now, locale)} · {t('home.demoTime', { time: DEMO_TIME })}</p>
         <h1 className="title" tabIndex={-1}>{t('home.title')}</h1>
         <ul className="list">
           {saved('cancelled') ? savedRow(saved('cancelled')) : row('c', tripText(trips.cancelled), null, statusBadge(trips.cancelled), () => go('cancelled'))}
@@ -62,7 +66,9 @@ export default function Home({ go, state, onReset, onRevert }) {
             ? savedRow(saved('delayed'))
             : row('d', tripText(trips.delayed), alerts.delayed ? `${delayedNote} · ${t('home.alertOn')}` : delayedNote, statusBadge(trips.delayed), () => go('delayed'))}
           {row('t', `${tomorrowLabel(now, locale, t)} · ${tripText(trips.tomorrow)}`, null, statusBadge(trips.tomorrow), () => go('tomorrow'))}
-          {row('l', t('home.last'), null, alerts.last ? <Badge tone="success">{t('home.alertBadge')}</Badge> : null, () => go('last'))}
+          {row('l', t('home.last'),
+            `${t('home.lastNote', lastConnection)}${alerts.last ? ` · ${t('home.alertOn')}` : ''}`,
+            statusBadge(lastConnection), () => go('last'))}
         </ul>
         {claims.length > 0 && (
           <button type="button" className="link" onClick={() => go('claims')}>

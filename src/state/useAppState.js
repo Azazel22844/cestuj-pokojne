@@ -37,13 +37,17 @@ export function useAppState() {
     }
   };
 
+  // Vráti nový nárok, existujúci nárok pre tú istú cestu, alebo null (na nárok nie je právo).
   const createClaim = async (kind, documents) => {
+    const check = logic.canClaim(state, kind);
+    if (!check.ok) return check.claim ?? null;
     try {
       const claim = await api.createClaim(kind, documents);
       setState((s) => logic.addClaim(s, claim));
       setOnline(true);
       return claim;
-    } catch {
+    } catch (e) {
+      if (e?.status === 409 || e?.status === 422) return logic.claimFor(state, kind);
       setOnline(false);
       const claim = logic.makeClaim(state, kind, documents);
       setState((s) => logic.addClaim(s, claim));

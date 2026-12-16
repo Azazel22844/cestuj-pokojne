@@ -4,11 +4,13 @@ import sys
 from playwright.sync_api import sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:3001'
+# voliteľne: python3 tests/a11y.py <url> dark  → audit v tmavej téme
+scheme = sys.argv[2] if len(sys.argv) > 2 else 'light'
 axe = open('node_modules/axe-core/axe.min.js').read()
 bad = 0
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(viewport={'width': 390, 'height': 800})
+    pg = b.new_page(viewport={'width': 390, 'height': 800}, color_scheme=scheme)
     pg.goto(url)
     click = lambda t: pg.get_by_role('button', name=t).first.click()
 

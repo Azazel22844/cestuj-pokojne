@@ -9,6 +9,7 @@ export default {
   'common.agoSec': 'pred {n} s',
   'common.agoMin': 'pred {n} min',
 
+  'theme.dark': 'Tmavý režim',
   'lang.label': 'Jazyk',
   'lang.sk': 'Slovenčina',
   'lang.en': 'English',

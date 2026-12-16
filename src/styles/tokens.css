@@ -23,6 +23,15 @@
   --color-neutral-text: #3b3b38;
   --color-toast-bg: #1e1e1e;
   --color-focus: #0b5fff;
+  --color-secondary-hover: #e8e8e5;
+  --color-toast-text: #ffffff;
+  --color-glass: rgba(255, 255, 255, 0.82);
+  --color-glass-border: rgba(0, 0, 0, 0.06);
+  --color-notif-body: #3b3b38;
+  --color-fade: rgba(255, 255, 255, 0);
+  --shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.06);
+  --shadow-notif: 0 12px 40px rgba(0, 0, 0, 0.18);
+  color-scheme: light;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -41,4 +50,42 @@
   --font-size-m: 0.9375rem;
   --font-size-title: 1.75rem;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Tmavá téma odvodená od SDS Dark: rovnaké názvy tokenov, iné hodnoty.
+   Platí podľa systému (prefers-color-scheme), pokiaľ používateľ nezvolil tému ručne. */
+:root[data-theme='dark'] {
+  --color-bg: #1c1c1b;
+  --color-page: #111111;
+  --color-surface: #242423;
+  --color-border: #363634;
+  --color-border-strong: #4a4a47;
+  --color-text: #f2f2f0;
+  --color-text-muted: #a8a8a3;
+  --color-primary: #f2f2f0;
+  --color-primary-hover: #ffffff;
+  --color-primary-text: #161616;
+  --color-secondary: #2e2e2c;
+  --color-secondary-text: #ededeb;
+  --color-secondary-hover: #383836;
+  --color-danger-bg: #4a1d19;
+  --color-danger-text: #ffc9c2;
+  --color-warning-bg: #45360f;
+  --color-warning-text: #ffe39a;
+  --color-success-bg: #173d22;
+  --color-success-text: #b7efc5;
+  --color-neutral-bg: #333331;
+  --color-neutral-text: #e2e2df;
+  --color-toast-bg: #f2f2f0;
+  --color-toast-text: #161616;
+  --color-focus: #7aa7ff;
+  --color-glass: rgba(44, 44, 42, 0.86);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-notif-body: #d6d6d2;
+  --color-fade: rgba(28, 28, 27, 0);
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-m: 0 10px 40px rgba(0, 0, 0, 0.5);
+  --shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --shadow-notif: 0 12px 40px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
 }

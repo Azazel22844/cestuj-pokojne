@@ -9,6 +9,7 @@ export default {
   'common.agoSec': '{n} s ago',
   'common.agoMin': '{n} min ago',
 
+  'theme.dark': 'Dark mode',
   'lang.label': 'Language',
   'lang.sk': 'Slovenčina',
   'lang.en': 'English',

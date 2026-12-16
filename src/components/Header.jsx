@@ -1,7 +1,8 @@
 import LangSwitch from './LangSwitch.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 import { useLang } from '../i18n/index.jsx';
 
-// Horná lišta: „Späť“ vľavo, prepínač jazyka vpravo.
+// Horná lišta: „Späť“ vľavo, prepínač témy a jazyka vpravo.
 export default function Header({ onBack }) {
   const { t } = useLang();
   return (
@@ -14,7 +15,10 @@ export default function Header({ onBack }) {
           {t('common.back')}
         </button>
       ) : <span />}
-      <LangSwitch />
+      <div className="header__tools">
+        <ThemeToggle />
+        <LangSwitch />
+      </div>
     </header>
   );
 }

@@ -42,6 +42,7 @@ export default {
   'common.rights': 'Čo mi patrí?',
 
   'delayed.title': 'Spoj mešká',
+  'delayed.headlineUnknownSr': 'Mešká, počet minút zatiaľ nie je známy',
   'delayed.headlineUnknown': 'Mešká ? min',
   'delayed.headline': 'Mešká {min} min',
   'delayed.know': 'Vieme: odchod zatiaľ nebol potvrdený',

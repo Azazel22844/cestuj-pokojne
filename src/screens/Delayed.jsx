@@ -41,7 +41,15 @@ export default function Delayed({ go, back, state, setAlert, refreshDelay, showT
     >
       <p className="muted">{x.from} {x.dep} → {x.to} {x.arr}</p>
       <Card>
-        <h2 className="card__headline">{minutes == null ? t('delayed.headlineUnknown') : t('delayed.headline', { min: minutes })}</h2>
+        <h2 className="card__headline">
+          {minutes == null ? (
+            <>
+              {/* Vizuálne „? min“; čítačka obrazovky prečíta zrozumiteľný text namiesto otáznika. */}
+              <span aria-hidden="true">{t('delayed.headlineUnknown')}</span>
+              <span className="sr-only">{t('delayed.headlineUnknownSr')}</span>
+            </>
+          ) : t('delayed.headline', { min: minutes })}
+        </h2>
         {minutes == null ? (
           <>
             <p className="lead">{t('delayed.know')}</p>

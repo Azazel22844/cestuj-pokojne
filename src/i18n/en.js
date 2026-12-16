@@ -42,6 +42,7 @@ export default {
   'common.rights': 'What am I entitled to?',
 
   'delayed.title': 'Connection delayed',
+  'delayed.headlineUnknownSr': 'Delayed, number of minutes not known yet',
   'delayed.headlineUnknown': 'Delayed ? min',
   'delayed.headline': 'Delayed {min} min',
   'delayed.know': 'We know: departure is not confirmed yet',
